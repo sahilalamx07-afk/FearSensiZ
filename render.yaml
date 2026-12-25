@@ -1,5 +1,5 @@
 # Render Blueprint for FearSensiZ
-# Static site — koi build step nahi, koi server nahi.
+# Next.js static export — no server, no runtime.
 # Deploy: Render Dashboard -> New + -> Blueprint -> repo chuno -> Apply.
 services:
   - type: web
@@ -7,16 +7,24 @@ services:
     runtime: static
     repo: https://github.com/sahilalamx07-afk/FearSensiZ
     branch: main
-    buildCommand: ""
-    staticPublishPath: ./
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./out
+    envVars:
+      - key: NODE_VERSION
+        value: 20.20.2
     routes:
+      # every page is a folder with its own index.html (trailingSlash: true),
+      # so only unknown paths fall through to the exported 404 page
       - type: rewrite
         source: /*
-        destination: /index.html
+        destination: /404.html
     headers:
-      - path: /*
+      - path: /_next/static/*
         name: Cache-Control
-        value: public, max-age=600
+        value: public, max-age=31536000, immutable
       - path: /*
         name: X-Content-Type-Options
         value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
